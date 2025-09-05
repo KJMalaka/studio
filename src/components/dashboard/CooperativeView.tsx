@@ -58,10 +58,10 @@ const CooperativeView = ({ userStats }: CooperativeViewProps) => {
                     <div className="aspect-video rounded-lg overflow-hidden relative mb-4">
                         <Image 
                             src="https://picsum.photos/800/450"
-                            alt="Map showing nearby recycling drop-off hubs in a township"
+                            alt="A recycling drop-off hub in a township"
                             layout="fill"
                             objectFit="cover"
-                            data-ai-hint="township map"
+                            data-ai-hint="recycle place"
                         />
                          <div className="absolute inset-0 bg-black/20"></div>
                     </div>
