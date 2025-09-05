@@ -23,9 +23,9 @@ const leaderboardData: LeaderboardEntry[] = [
 ];
 
 const getRankIndicator = (rank: number) => {
-    if (rank === 1) return <Trophy className="h-5 w-5 text-yellow-500" />;
-    if (rank === 2) return <Trophy className="h-5 w-5 text-gray-400" />;
-    if (rank === 3) return <Trophy className="h-5 w-5 text-amber-700" />;
+    if (rank === 1) return <Trophy className="h-5 w-5 text-yellow-400" />;
+    if (rank === 2) return <Trophy className="h-5 w-5 text-slate-400" />;
+    if (rank === 3) return <Trophy className="h-5 w-5 text-amber-600" />;
     return <span className="font-bold">{rank}</span>;
 }
 
@@ -59,7 +59,7 @@ export default function Leaderboard() {
                         alt={entry.user}
                         width={40}
                         height={40}
-                        data-ai-hint="township person"
+                        data-ai-hint="south african person"
                         className="rounded-full"
                       />
                       <AvatarFallback>{entry.user.substring(0, 2)}</AvatarFallback>

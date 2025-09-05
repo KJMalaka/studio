@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState, useRef, useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import {
@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { processImageWithAI } from '@/app/actions';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const wasteLogSchema = z.object({
   material: z.string().min(1, 'Material type is required'),
@@ -41,45 +42,111 @@ export default function WasteLogForm() {
   const [isRecognizing, setIsRecognizing] = useState(false);
   const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
   const [isOffline, setIsOffline] = useState(false); // Simulate offline state
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [location, setLocation] = useState<{ lat: number; lon: number } | null>(null);
+  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const {
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors },
   } = useForm<WasteLogFormData>({
     resolver: zodResolver(wasteLogSchema),
+    defaultValues: {
+      weight: 0,
+      material: '',
+    }
   });
+
+  const weightValue = useWatch({ control, name: 'weight' });
+  const estimatedRewards = (weightValue || 0) * 5;
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      if (typeof navigator.mediaDevices?.getUserMedia !== 'function') {
+        setHasCameraPermission(false);
+        console.error("getUserMedia is not supported in this browser.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this app.',
+        });
+      }
+    };
+
+    getCameraPermission();
+  }, [toast]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = (e) => {
         const dataUri = e.target?.result as string;
         setImagePreview(dataUri);
-        setIsRecognizing(true);
-        setAiSuggestion(null);
-        try {
-          const result = await processImageWithAI(dataUri);
-          if (result.wasteType) {
-            setAiSuggestion(result.wasteType);
-          } else {
-            throw new Error('Could not identify waste type.');
-          }
-        } catch (error) {
-          toast({
-            variant: 'destructive',
-            title: 'AI Recognition Failed',
-            description:
-              'Could not recognize the waste type. Please enter it manually.',
-          });
-        } finally {
-          setIsRecognizing(false);
+        recognizeImage(dataUri);
+        // Stop video stream after picture is taken via file input
+        if (videoRef.current?.srcObject) {
+            (videoRef.current.srcObject as MediaStream).getTracks().forEach(track => track.stop());
         }
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const takePicture = () => {
+    if (videoRef.current) {
+      const canvas = document.createElement('canvas');
+      canvas.width = videoRef.current.videoWidth;
+      canvas.height = videoRef.current.videoHeight;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+        const dataUri = canvas.toDataURL('image/jpeg');
+        setImagePreview(dataUri);
+        recognizeImage(dataUri);
+      }
+       if (videoRef.current?.srcObject) {
+            (videoRef.current.srcObject as MediaStream).getTracks().forEach(track => track.stop());
+        }
+    }
+  };
+
+  const recognizeImage = async (dataUri: string) => {
+    setIsRecognizing(true);
+    setAiSuggestion(null);
+    try {
+      const result = await processImageWithAI(dataUri);
+      if (result.wasteType) {
+        setAiSuggestion(result.wasteType);
+        setValue('material', result.wasteType, { shouldValidate: true });
+      } else {
+        throw new Error('Could not identify waste type.');
+      }
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'AI Recognition Failed',
+        description:
+          'Could not recognize the waste type. Please enter it manually.',
+      });
+    } finally {
+      setIsRecognizing(false);
     }
   };
 
@@ -90,13 +157,58 @@ export default function WasteLogForm() {
     }
   };
 
+  const handleGetLocation = () => {
+    if (navigator.geolocation) {
+      setIsFetchingLocation(true);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocation({
+            lat: position.coords.latitude,
+            lon: position.coords.longitude,
+          });
+          setIsFetchingLocation(false);
+          toast({
+            title: "Location Updated",
+            description: "Your current location has been captured.",
+          });
+        },
+        (error) => {
+          console.error("Error getting location:", error);
+          setIsFetchingLocation(false);
+          toast({
+            variant: "destructive",
+            title: "Location Error",
+            description: "Could not retrieve your location. Please ensure location services are enabled.",
+          });
+        }
+      );
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Geolocation Not Supported",
+        description: "Your browser does not support geolocation.",
+      });
+    }
+  };
+
+
   const onSubmit = (data: WasteLogFormData) => {
     toast({
       title: 'Waste Logged!',
       description: `Logged ${data.weight} kg of ${data.material}. You've earned ${data.weight * 5} UBU!`,
     });
-    console.log({ ...data, image: imagePreview });
-    // Here you would handle form submission, including offline queueing
+    console.log({ ...data, image: imagePreview, location });
+    // Reset form and state
+    setValue('material', '');
+    setValue('weight', 0);
+    setImagePreview(null);
+    setAiSuggestion(null);
+    // Restart video stream
+     if (hasCameraPermission && videoRef.current) {
+        navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+            if(videoRef.current) videoRef.current.srcObject = stream;
+        });
+    }
   };
 
   return (
@@ -154,17 +266,7 @@ export default function WasteLogForm() {
             </div>
             <div className="space-y-2">
               <Label>Photo of Waste</Label>
-              <div
-                className="relative flex aspect-video w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-input bg-muted/50 transition-colors hover:border-primary"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  ref={fileInputRef}
-                  onChange={handleImageChange}
-                />
+               <div className="relative w-full aspect-video rounded-lg border-2 border-dashed border-input bg-muted/50 overflow-hidden">
                 {imagePreview ? (
                   <Image
                     src={imagePreview}
@@ -173,19 +275,53 @@ export default function WasteLogForm() {
                     className="object-contain p-2"
                   />
                 ) : (
-                  <>
-                    <Camera className="h-10 w-10 text-muted-foreground" />
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Click to upload a photo
-                    </p>
-                  </>
+                  <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
                 )}
+
                 {isRecognizing && (
                   <div className="absolute inset-0 flex items-center justify-center bg-background/80">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   </div>
                 )}
               </div>
+                {hasCameraPermission === false && (
+                    <Alert variant="destructive">
+                      <AlertTitle>Camera Access Required</AlertTitle>
+                      <AlertDescription>
+                        Please allow camera access to use this feature. You can still upload a file.
+                      </AlertDescription>
+                    </Alert>
+                )}
+
+              <div className="flex gap-2 flex-wrap">
+                 <Button type="button" onClick={takePicture} disabled={!hasCameraPermission || isRecognizing || !!imagePreview}>
+                  <Camera className="mr-2 h-4 w-4" />
+                  Take Picture
+                </Button>
+                <Button type="button" onClick={() => fileInputRef.current?.click()} disabled={isRecognizing}>
+                  Upload File
+                </Button>
+                 {imagePreview && (
+                  <Button type="button" variant="outline" onClick={() => {
+                      setImagePreview(null);
+                      if (hasCameraPermission && videoRef.current) {
+                         navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+                            if(videoRef.current) videoRef.current.srcObject = stream;
+                         });
+                      }
+                  }}>
+                    Retake
+                  </Button>
+                )}
+              </div>
+
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                ref={fileInputRef}
+                onChange={handleImageChange}
+              />
             </div>
           </CardContent>
           <CardFooter className="flex justify-between">
@@ -198,7 +334,7 @@ export default function WasteLogForm() {
             <Button
               type="submit"
               className="ml-auto"
-              disabled={isRecognizing}
+              disabled={isRecognizing || !imagePreview}
             >
               <Trash2 className="mr-2 h-4 w-4" />
               Log Waste & Earn UBU
@@ -217,11 +353,16 @@ export default function WasteLogForm() {
               <div>
                 <p className="font-medium">Geolocation</p>
                 <p className="text-sm text-muted-foreground">
-                  -26.1132, 28.1158 (Alexandra)
+                   {location
+                    ? `${location.lat.toFixed(4)}, ${location.lon.toFixed(4)}`
+                    : 'Location not set'}
                 </p>
               </div>
             </div>
-            <Button variant="outline" className="w-full" disabled>
+            <Button variant="outline" className="w-full" onClick={handleGetLocation} disabled={isFetchingLocation}>
+                {isFetchingLocation ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : null}
               Update Location
             </Button>
           </CardContent>
@@ -232,10 +373,10 @@ export default function WasteLogForm() {
           </CardHeader>
           <CardContent>
             <p className="text-center text-4xl font-bold text-primary">
-              25 UBU
+              {estimatedRewards.toFixed(0)} UBU
             </p>
             <p className="mt-2 text-center text-sm text-muted-foreground">
-              Based on 5kg of plastic at 5 UBU/kg.
+              Based on {weightValue.toFixed(1)}kg at 5 UBU/kg.
             </p>
           </CardContent>
         </Card>

@@ -49,11 +49,11 @@ export default function AppHeader() {
             <Button variant="ghost" className="relative h-9 w-9 rounded-full">
               <Avatar className="h-9 w-9">
                 <Image 
-                  src="https://picsum.photos/150/150" 
+                  src="https://picsum.photos/seed/user-avatar/150/150" 
                   alt="User avatar"
                   width={36}
                   height={36}
-                  data-ai-hint="south african person"
+                  data-ai-hint="south african man"
                   className="rounded-full"
                 />
                 <AvatarFallback>WM</AvatarFallback>
