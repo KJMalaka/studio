@@ -27,3 +27,34 @@ export interface WasteData {
     month: string;
     [key: string]: string | number;
 }
+
+
+// New types from user's code
+export interface UserStats {
+  totalCoins: number;
+  todayCollection: number;
+  weeklyTarget: number;
+  rank: number;
+  cooperative: string;
+}
+
+export interface Collection {
+  id: number;
+  type: string;
+  weight: string;
+  coins: number;
+  status: 'verified' | 'pending';
+  time: string;
+}
+
+export interface WasteCategory {
+  name: string;
+  coinsPerKg: number;
+  color: string;
+}
+
+export interface CooperativeMember {
+  name: string;
+  coins: number;
+  rank: number;
+}
