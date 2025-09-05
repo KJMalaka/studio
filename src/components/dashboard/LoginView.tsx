@@ -33,7 +33,7 @@ const LoginView = ({ onLogin }: LoginViewProps) => {
         <h1 className="text-5xl font-headline text-white font-bold">
           UbuRecycle
         </h1>
-        <p className="text-white/90 mt-3 mb-10 text-lg">
+        <p className="text-white/90 mt-3 mb-10 text-lg font-body">
           Turn Waste into Worth.
         </p>
         
@@ -46,7 +46,7 @@ const LoginView = ({ onLogin }: LoginViewProps) => {
           Connect Wallet & Start Earning
         </Button>
 
-        <p className="text-xs text-white/60 mt-8 px-4">
+        <p className="text-xs text-white/60 mt-8 px-4 font-body">
           By connecting, you join a community revolutionizing recycling and building a greener future, together.
         </p>
       </div>

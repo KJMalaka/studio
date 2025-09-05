@@ -65,3 +65,11 @@ export interface CooperativeMember {
   coins: number;
   rank: number;
 }
+
+export interface DropOffHub {
+  id: number;
+  name: string;
+  address: string;
+  distance: string;
+  operatingHours: string;
+}
