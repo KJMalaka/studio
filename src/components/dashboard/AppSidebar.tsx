@@ -31,7 +31,7 @@ export default function AppSidebar() {
 
   return (
     <Sidebar
-      className="border-r"
+      className="border-r border-sidebar-border"
       collapsible="icon"
       variant="sidebar"
     >

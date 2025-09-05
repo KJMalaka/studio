@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import Image from 'next/image';
 
 export default function AppHeader() {
   return (
@@ -47,7 +48,14 @@ export default function AppHeader() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-9 w-9 rounded-full">
               <Avatar className="h-9 w-9">
-                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="@shadcn" />
+                <Image 
+                  src="https://picsum.photos/150/150" 
+                  alt="User avatar"
+                  width={36}
+                  height={36}
+                  data-ai-hint="south african person"
+                  className="rounded-full"
+                />
                 <AvatarFallback>WM</AvatarFallback>
               </Avatar>
             </Button>

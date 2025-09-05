@@ -12,13 +12,14 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import type { LeaderboardEntry } from '@/lib/types';
 import { Trophy } from 'lucide-react';
+import Image from 'next/image';
 
 const leaderboardData: LeaderboardEntry[] = [
-  { rank: 1, user: 'Jabu Molefe', avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704a', weight: 450.2, ubuCoin: 2251, change: 'up' },
-  { rank: 2, user: 'Sarah van der Merwe', avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704b', weight: 421.8, ubuCoin: 2109, change: 'down' },
-  { rank: 3, user: 'Themba Williams', avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704c', weight: 398.5, ubuCoin: 1992, change: 'same' },
-  { rank: 4, user: 'Fatima Omar', avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704d', weight: 350.1, ubuCoin: 1750, change: 'up' },
-  { rank: 5, user: 'Pieter Botha', avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704e', weight: 325.6, ubuCoin: 1628, change: 'down' },
+  { rank: 1, user: 'Jabu Molefe', avatar: 'https://picsum.photos/seed/jabu/150/150', weight: 450.2, ubuCoin: 2251, change: 'up' },
+  { rank: 2, user: 'Sarah Khumalo', avatar: 'https://picsum.photos/seed/sarah/150/150', weight: 421.8, ubuCoin: 2109, change: 'down' },
+  { rank: 3, user: 'Themba Williams', avatar: 'https://picsum.photos/seed/themba/150/150', weight: 398.5, ubuCoin: 1992, change: 'same' },
+  { rank: 4, user: 'Fatima Omar', avatar: 'https://picsum.photos/seed/fatima/150/150', weight: 350.1, ubuCoin: 1750, change: 'up' },
+  { rank: 5, user: 'Lethabo Botha', avatar: 'https://picsum.photos/seed/lethabo/150/150', weight: 325.6, ubuCoin: 1628, change: 'down' },
 ];
 
 const getRankIndicator = (rank: number) => {
@@ -53,7 +54,14 @@ export default function Leaderboard() {
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar>
-                      <AvatarImage src={entry.avatar} alt={entry.user} />
+                       <Image 
+                        src={entry.avatar} 
+                        alt={entry.user}
+                        width={40}
+                        height={40}
+                        data-ai-hint="township person"
+                        className="rounded-full"
+                      />
                       <AvatarFallback>{entry.user.substring(0, 2)}</AvatarFallback>
                     </Avatar>
                     <span className="font-medium">{entry.user}</span>
