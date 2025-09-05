@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Ubuntu Waste',
+  title: 'UbuRecycle',
   description: 'Community Mining for a Cleaner Future.',
 };
 
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
+      <body className="antialiased bg-background text-foreground">
         {children}
         <Toaster />
       </body>

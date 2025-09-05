@@ -1,12 +1,9 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Recycle,
-  User,
-} from 'lucide-react';
 import { useToast } from "@/hooks/use-toast"
 import { processImageWithAI } from '@/app/actions';
 import { addCollection, getCollections } from '@/services/collectionService';
+import { login } from '@/services/authService';
 
 import DashboardView from '@/components/dashboard/DashboardView';
 import ScanView from '@/components/dashboard/ScanView';
@@ -14,11 +11,13 @@ import CooperativeView from '@/components/dashboard/CooperativeView';
 import HistoryView from '@/components/dashboard/HistoryView';
 import WalletView from '@/components/dashboard/WalletView';
 import BottomNav from '@/components/dashboard/BottomNav';
+import LoginView from '@/components/dashboard/LoginView';
 import type { Collection, UserStats, WasteCategory } from '@/lib/types';
 
 
 const UbuntuWasteApp = () => {
   const { toast } = useToast();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentView, setCurrentView] = useState('dashboard');
   const [userStats, setUserStats] = useState<UserStats>({
     totalCoins: 2847,
@@ -46,8 +45,10 @@ const UbuntuWasteApp = () => {
       const initialCollections = await getCollections();
       setCollections(initialCollections);
     };
-    fetchCollections();
-  }, []);
+    if (isAuthenticated) {
+        fetchCollections();
+    }
+  }, [isAuthenticated]);
   
 
   useEffect(() => {
@@ -81,6 +82,34 @@ const UbuntuWasteApp = () => {
         }
     }
   }, [currentView, toast]);
+
+  const handleLogin = async () => {
+    try {
+      // In a real app, this would involve a wallet connection library like ethers.js
+      const mockWalletAddress = '0x' + Array(40).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+      const mockSignature = 'mock-signature';
+      
+      const { success, token } = await login(mockWalletAddress, mockSignature);
+      if (success) {
+        // In a real app, you'd store the JWT token securely
+        console.log('Authentication successful, token:', token);
+        setIsAuthenticated(true);
+        toast({
+          title: 'Login Successful',
+          description: 'Welcome to UbuRecycle!',
+        });
+      } else {
+        throw new Error('Authentication failed');
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Could not connect wallet. Please try again.',
+      });
+    }
+  };
 
 
   const handleScanWaste = async () => {
@@ -171,32 +200,13 @@ const UbuntuWasteApp = () => {
     }
   };
 
+  if (!isAuthenticated) {
+    return <LoginView onLogin={handleLogin} />;
+  }
+
   return (
-    <div className="max-w-md mx-auto bg-gray-50 min-h-screen pb-20">
-      {/* Header */}
-      <div className="bg-white shadow-sm p-4 flex justify-between items-center">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center">
-            <Recycle size={20} className="text-white" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-gray-800">Ubuntu Waste</h1>
-            <p className="text-xs text-gray-500">Community Mining</p>
-          </div>
-        </div>
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-            <User size={16} className="text-gray-600" />
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="p-4">
-        {renderView()}
-      </div>
-
-      {/* Bottom Navigation */}
+    <div className="max-w-md mx-auto bg-background min-h-screen pb-20">
+      {renderView()}
       <BottomNav currentView={currentView} setCurrentView={setCurrentView} />
     </div>
   );
