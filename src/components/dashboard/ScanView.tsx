@@ -11,7 +11,7 @@ interface ScanViewProps {
 }
 
 const ScanView = ({ isScanning, handleScanWaste, videoRef, hasCameraPermission }: ScanViewProps) => (
-    <div className="space-y-6 p-4">
+    <div className="space-y-6">
       <div className="text-center">
         <h2 className="text-3xl font-bold text-foreground">Scan Waste</h2>
         <p className="text-muted-foreground">Point your camera at an item to earn coins.</p>

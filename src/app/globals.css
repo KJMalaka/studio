@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 48 96% 96%; /* Light Cream */
+    --background: 48 96% 96%; /* Light Beige */
     --foreground: 20 10% 20%;
     
     --card: 48 80% 98%;
@@ -13,24 +13,24 @@
     --popover: 48 80% 98%;
     --popover-foreground: 20 10% 20%;
     
-    --primary: 158 80% 35%; /* Vibrant Green */
-    --primary-foreground: 158 80% 98%;
+    --primary: 85 41% 45%; /* Earthy Green (#6B8E23) */
+    --primary-foreground: 85 41% 98%;
 
-    --secondary: 195 85% 45%; /* Bright Blue */
+    --secondary: 195 85% 45%;
     --secondary-foreground: 195 85% 98%;
     
     --muted: 210 30% 90%;
     --muted-foreground: 220 10% 45%;
     
-    --accent: 38 92% 50%; /* Sunny Orange */
-    --accent-foreground: 38 92% 10%;
+    --accent: 28 79% 53%; /* Warm Orange (#D2691E) */
+    --accent-foreground: 28 79% 98%;
     
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     
     --border: 220 20% 88%;
     --input: 220 20% 88%;
-    --ring: 158 80% 35%;
+    --ring: 85 41% 45%;
     
     --radius: 0.75rem;
   }
@@ -45,8 +45,8 @@
     --popover: 20 10% 10%;
     --popover-foreground: 48 96% 96%;
 
-    --primary: 158 70% 45%;
-    --primary-foreground: 158 70% 98%;
+    --primary: 85 41% 55%;
+    --primary-foreground: 85 41% 98%;
 
     --secondary: 195 75% 55%;
     --secondary-foreground: 195 75% 98%;
@@ -54,15 +54,15 @@
     --muted: 220 15% 20%;
     --muted-foreground: 220 10% 60%;
 
-    --accent: 38 82% 60%;
-    --accent-foreground: 38 82% 10%;
+    --accent: 28 79% 63%;
+    --accent-foreground: 28 79% 10%;
     
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     
     --border: 220 15% 25%;
     --input: 220 15% 25%;
-    --ring: 158 70% 45%;
+    --ring: 85 41% 55%;
   }
 }
 

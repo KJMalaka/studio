@@ -206,7 +206,7 @@ const UbuntuWasteApp = () => {
 
   return (
     <div className="max-w-md mx-auto bg-background text-foreground min-h-screen flex flex-col">
-      <main className="flex-1 pb-20">
+      <main className="flex-1 pb-20 p-4">
         {renderView()}
       </main>
       <BottomNav currentView={currentView} setCurrentView={setCurrentView} />

@@ -1,6 +1,7 @@
 'use client';
-import { QrCode, Users, CheckCircle, Clock } from 'lucide-react';
+import { Users, CheckCircle, Clock } from 'lucide-react';
 import type { UserStats, Collection } from '@/lib/types';
+import { Button } from '@/components/ui/button';
 
 interface DashboardViewProps {
   userStats: UserStats;
@@ -9,12 +10,12 @@ interface DashboardViewProps {
 }
 
 const DashboardView = ({ userStats, collections, setCurrentView }: DashboardViewProps) => (
-    <div className="space-y-6 p-4">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
             <p className="text-muted-foreground">Welcome Back</p>
-            <h1 className="text-2xl font-bold text-foreground">Thabo M.</h1>
+            <h1 className="text-2xl font-bold text-foreground font-headline">Thabo M.</h1>
         </div>
         <div className="w-12 h-12 bg-gray-200 rounded-full">
             {/* User Avatar */}
@@ -26,7 +27,7 @@ const DashboardView = ({ userStats, collections, setCurrentView }: DashboardView
       <div className="bg-gradient-to-br from-primary to-green-400 rounded-2xl p-6 text-primary-foreground shadow-lg">
         <div className="flex justify-between items-start">
           <div>
-            <h2 className="text-lg font-semibold mb-1 opacity-90">Total Balance</h2>
+            <h2 className="text-lg font-semibold mb-1 opacity-90 font-headline">Total Balance</h2>
             <p className="text-4xl font-bold">{userStats.totalCoins.toLocaleString()}</p>
             <p className="opacity-80 text-sm">UBU Coins</p>
           </div>
@@ -53,26 +54,27 @@ const DashboardView = ({ userStats, collections, setCurrentView }: DashboardView
 
       {/* Quick Actions */}
       <div className="grid grid-cols-2 gap-4">
-        <button 
+        <Button 
           onClick={() => setCurrentView('scan')}
-          className="bg-secondary hover:bg-secondary/90 text-secondary-foreground p-4 rounded-xl flex items-center justify-center space-x-3 transition-colors shadow"
+          className="bg-accent hover:bg-accent/90 text-accent-foreground p-4 rounded-xl flex items-center justify-center space-x-3 transition-colors shadow h-16 text-base"
         >
-          <QrCode size={24} />
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-scan-line"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
           <span className="font-semibold">Scan Waste</span>
-        </button>
-        <button 
+        </Button>
+        <Button 
           onClick={() => setCurrentView('cooperative')}
-          className="bg-card hover:bg-gray-100 text-foreground p-4 rounded-xl flex items-center justify-center space-x-3 transition-colors border border-border/80 shadow"
+          variant="outline"
+          className="bg-card hover:bg-gray-100 text-foreground p-4 rounded-xl flex items-center justify-center space-x-3 transition-colors border border-border/80 shadow h-16 text-base"
         >
           <Users size={24} />
           <span className="font-semibold">Cooperative</span>
-        </button>
+        </Button>
       </div>
 
       {/* Recent Collections */}
       <div>
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-bold text-gray-800">Recent Collections</h3>
+          <h3 className="text-lg font-bold text-gray-800 font-headline">Recent Collections</h3>
           <button 
             onClick={() => setCurrentView('history')}
             className="text-primary text-sm font-medium"
@@ -90,11 +92,11 @@ const DashboardView = ({ userStats, collections, setCurrentView }: DashboardView
               </div>
               <div className="text-right">
                 <p className="font-bold text-primary">+{item.coins} coins</p>
-                <div className="flex items-center justify-end">
+                <div className="flex items-center justify-end gap-1">
                   {item.status === 'verified' ? (
-                    <CheckCircle size={16} className="text-green-500 mr-1" />
+                    <CheckCircle size={16} className="text-green-500" />
                   ) : (
-                    <Clock size={16} className="text-accent mr-1" />
+                    <Clock size={16} className="text-accent" />
                   )}
                   <span className={`text-xs capitalize ${item.status === 'verified' ? 'text-green-600' : 'text-accent'}`}>
                     {item.status}
