@@ -14,6 +14,8 @@ import BottomNav from '@/components/dashboard/BottomNav';
 import LoginView from '@/components/dashboard/LoginView';
 import GovernanceView from '@/components/dashboard/GovernanceView';
 import ProfileView from '@/components/dashboard/ProfileView';
+import AccountSettingsView from '@/components/dashboard/AccountSettingsView';
+import NotificationsView from '@/components/dashboard/NotificationsView';
 import type { Collection, UserStats, WasteCategory, Proposal } from '@/lib/types';
 
 
@@ -223,7 +225,9 @@ const UbuntuWasteApp = () => {
       case 'history': return <HistoryView collections={collections} userStats={userStats} />;
       case 'wallet': return <WalletView userStats={userStats} toast={toast} />;
       case 'governance': return <GovernanceView proposals={proposals} handleVote={handleVote} />;
-      case 'profile': return <ProfileView userStats={userStats} />;
+      case 'profile': return <ProfileView userStats={userStats} setCurrentView={setCurrentView} />;
+      case 'account-settings': return <AccountSettingsView setCurrentView={setCurrentView} />;
+      case 'notifications': return <NotificationsView setCurrentView={setCurrentView} />;
       default: return <DashboardView userStats={userStats} collections={collections} setCurrentView={setCurrentView} />;
     }
   };

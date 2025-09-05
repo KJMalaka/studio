@@ -4,16 +4,16 @@ import type { UserStats, UserProfile, EsgMetric } from '@/lib/types';
 import { getProfileData } from '@/services/collectionService';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '../ui/button';
-import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
-import { LogOut, ChevronRight } from 'lucide-react';
+import { LogOut, ChevronRight, Award, Coins } from 'lucide-react';
 
 interface ProfileViewProps {
     userStats: UserStats;
+    setCurrentView: (view: string) => void;
 }
 
-const ProfileView = ({ userStats }: ProfileViewProps) => {
+const ProfileView = ({ userStats, setCurrentView }: ProfileViewProps) => {
 
     const [profileData, setProfileData] = useState<{profile: UserProfile, esgMetrics: EsgMetric[]} | null>(null);
 
@@ -71,7 +71,7 @@ const ProfileView = ({ userStats }: ProfileViewProps) => {
         <div className="space-y-6">
             <h2 className="text-3xl font-bold text-foreground font-headline text-center">My Profile</h2>
             
-            <div className="flex flex-col items-center space-y-2">
+            <div className="flex flex-col items-center space-y-4">
                 <Avatar className="h-24 w-24 border-4 border-primary/20">
                     <AvatarImage src={profile.avatar} alt={profile.name} />
                     <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
@@ -79,8 +79,18 @@ const ProfileView = ({ userStats }: ProfileViewProps) => {
                 <div className="text-center">
                     <p className="text-2xl font-bold font-headline text-foreground">{profile.name}</p>
                     <p className="text-muted-foreground">{profile.email}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Member since {profile.memberSince}</p>
                 </div>
+                <div className="flex space-x-6 text-center">
+                    <div>
+                        <p className="font-bold text-primary text-lg">{userStats.rank}</p>
+                        <p className="text-xs text-muted-foreground">Co-op Rank</p>
+                    </div>
+                     <div>
+                        <p className="font-bold text-primary text-lg">{userStats.totalCoins.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">Total Coins</p>
+                    </div>
+                </div>
+                 <p className="text-xs text-muted-foreground mt-1">Member since {profile.memberSince}</p>
             </div>
 
             <Card>
@@ -103,11 +113,11 @@ const ProfileView = ({ userStats }: ProfileViewProps) => {
             </Card>
 
             <div className="space-y-2">
-                <Button variant="outline" className="w-full justify-between h-14 text-base">
+                <Button variant="outline" className="w-full justify-between h-14 text-base" onClick={() => setCurrentView('account-settings')}>
                     <span>Account Settings</span>
                     <ChevronRight />
                 </Button>
-                <Button variant="outline" className="w-full justify-between h-14 text-base">
+                <Button variant="outline" className="w-full justify-between h-14 text-base" onClick={() => setCurrentView('notifications')}>
                     <span>Notifications</span>
                     <ChevronRight />
                 </Button>
