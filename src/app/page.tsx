@@ -1,9 +1,11 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Recycle,
   User,
 } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast"
+import { processImageWithAI } from '@/app/actions';
 
 import DashboardView from '@/components/dashboard/DashboardView';
 import ScanView from '@/components/dashboard/ScanView';
@@ -15,6 +17,7 @@ import type { Collection, UserStats, WasteCategory } from '@/lib/types';
 
 
 const UbuntuWasteApp = () => {
+  const { toast } = useToast();
   const [currentView, setCurrentView] = useState('dashboard');
   const [userStats, setUserStats] = useState<UserStats>({
     totalCoins: 2847,
@@ -29,6 +32,8 @@ const UbuntuWasteApp = () => {
     { id: 3, type: 'Cardboard', weight: '8.5kg', coins: 68, status: 'pending', time: '11:45' }
   ]);
   const [isScanning, setIsScanning] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const wasteCategories: WasteCategory[] = [
     { name: 'Aluminum Cans', coinsPerKg: 50, color: 'bg-yellow-500' },
@@ -39,41 +44,121 @@ const UbuntuWasteApp = () => {
     { name: 'HDPE Plastics', coinsPerKg: 10, color: 'bg-purple-500' }
   ];
 
-  const handleScanWaste = (wasteType: string) => {
-    setIsScanning(true);
-    setTimeout(() => {
-      const weight = (Math.random() * 10 + 1).toFixed(1);
-      const category = wasteCategories.find(cat => cat.name === wasteType);
-      if (!category) {
-        setIsScanning(false);
-        return;
-      }
-      const coins = Math.floor(parseFloat(weight) * category.coinsPerKg);
-      
-      const newItem: Collection = {
-        id: collections.length + 1,
-        type: wasteType,
-        weight: `${weight}kg`,
-        coins: coins,
-        status: 'pending',
-        time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  useEffect(() => {
+    if (currentView === 'scan') {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({video: true});
+          setHasCameraPermission(true);
+
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings to use this app.',
+          });
+        }
       };
+
+      getCameraPermission();
+    } else {
+        // Stop camera stream when leaving scan view
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+            videoRef.current.srcObject = null;
+        }
+    }
+  }, [currentView, toast]);
+
+
+  const handleScanWaste = async () => {
+    if (!videoRef.current) {
+      toast({
+        variant: 'destructive',
+        title: 'Camera not ready',
+        description: 'Please wait for the camera to initialize.',
+      });
+      return;
+    }
+
+    setIsScanning(true);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = videoRef.current.videoWidth;
+    canvas.height = videoRef.current.videoHeight;
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+      const photoDataUri = canvas.toDataURL('image/jpeg');
       
-      setCollections([newItem, ...collections]);
-      setUserStats(prev => ({
-        ...prev,
-        todayCollection: prev.todayCollection + coins,
-        totalCoins: prev.totalCoins + coins
-      }));
-      
-      setIsScanning(false);
-      setCurrentView('dashboard');
-    }, 2000);
+      try {
+        const result = await processImageWithAI(photoDataUri);
+        const wasteType = result.wasteType;
+
+        const weight = (Math.random() * 2 + 0.5).toFixed(1); // Simulate weight between 0.5kg and 2.5kg
+        const category = wasteCategories.find(cat => cat.name.toLowerCase().includes(wasteType.toLowerCase())) || wasteCategories.find(cat => wasteType.toLowerCase().includes(cat.name.toLowerCase()));
+        
+        if (!category) {
+          toast({
+            variant: 'destructive',
+            title: 'Waste Not Recognized',
+            description: `Could not find a matching category for "${wasteType}".`,
+          });
+          setIsScanning(false);
+          return;
+        }
+
+        const coins = Math.floor(parseFloat(weight) * category.coinsPerKg);
+        
+        const newItem: Collection = {
+          id: collections.length + 1,
+          type: category.name,
+          weight: `${weight}kg`,
+          coins: coins,
+          status: 'pending',
+          time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+        };
+        
+        setCollections(prev => [newItem, ...prev]);
+        setUserStats(prev => ({
+          ...prev,
+          todayCollection: prev.todayCollection + coins,
+          totalCoins: prev.totalCoins + coins
+        }));
+
+        toast({
+            title: 'Waste Logged!',
+            description: `You earned ${coins} coins for ${weight}kg of ${category.name}.`,
+        });
+        
+        setCurrentView('dashboard');
+      } catch (error) {
+        console.error('AI processing error:', error);
+        toast({
+          variant: 'destructive',
+          title: 'AI Error',
+          description: 'Could not process the image. Please try again.',
+        });
+      } finally {
+        setIsScanning(false);
+      }
+    }
   };
 
   const renderView = () => {
     switch (currentView) {
-      case 'scan': return <ScanView isScanning={isScanning} wasteCategories={wasteCategories} handleScanWaste={handleScanWaste} />;
+      case 'scan': return <ScanView 
+                            isScanning={isScanning} 
+                            handleScanWaste={handleScanWaste} 
+                            videoRef={videoRef}
+                            hasCameraPermission={hasCameraPermission}
+                           />;
       case 'cooperative': return <CooperativeView userStats={userStats} />;
       case 'history': return <HistoryView collections={collections} userStats={userStats} />;
       case 'wallet': return <WalletView userStats={userStats} />;
