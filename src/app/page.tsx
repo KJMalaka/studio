@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useToast } from "@/hooks/use-toast"
 import { processImageWithAI } from '@/app/actions';
-import { addCollection, getCollections } from '@/services/collectionService';
+import { addCollection, getCollections, getProposals } from '@/services/collectionService';
 import { login } from '@/services/authService';
 
 import DashboardView from '@/components/dashboard/DashboardView';
@@ -12,7 +12,9 @@ import HistoryView from '@/components/dashboard/HistoryView';
 import WalletView from '@/components/dashboard/WalletView';
 import BottomNav from '@/components/dashboard/BottomNav';
 import LoginView from '@/components/dashboard/LoginView';
-import type { Collection, UserStats, WasteCategory } from '@/lib/types';
+import GovernanceView from '@/components/dashboard/GovernanceView';
+import ProfileView from '@/components/dashboard/ProfileView';
+import type { Collection, UserStats, WasteCategory, Proposal } from '@/lib/types';
 
 
 const UbuntuWasteApp = () => {
@@ -27,6 +29,7 @@ const UbuntuWasteApp = () => {
     cooperative: "Alexandra Eco Warriors"
   });
   const [collections, setCollections] = useState<Collection[]>([]);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
   const [isScanning, setIsScanning] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -41,13 +44,17 @@ const UbuntuWasteApp = () => {
   ];
 
   useEffect(() => {
-    const fetchCollections = async () => {
-      const initialCollections = await getCollections();
-      setCollections(initialCollections);
+    const fetchData = async () => {
+      if (isAuthenticated) {
+        const [initialCollections, initialProposals] = await Promise.all([
+          getCollections(),
+          getProposals(),
+        ]);
+        setCollections(initialCollections);
+        setProposals(initialProposals);
+      }
     };
-    if (isAuthenticated) {
-        fetchCollections();
-    }
+    fetchData();
   }, [isAuthenticated]);
   
 
@@ -185,6 +192,25 @@ const UbuntuWasteApp = () => {
     }
   };
 
+  const handleVote = (proposalId: number, vote: 'for' | 'against') => {
+    setProposals(proposals.map(p => {
+        if (p.id === proposalId && !p.userVote) {
+            return {
+                ...p,
+                votesFor: vote === 'for' ? p.votesFor + 1 : p.votesFor,
+                votesAgainst: vote === 'against' ? p.votesAgainst + 1 : p.votesAgainst,
+                userVote: vote
+            }
+        }
+        return p;
+    }));
+    toast({
+        title: 'Vote Cast!',
+        description: `Your vote on "${proposals.find(p=>p.id === proposalId)?.title}" has been recorded.`,
+    });
+  };
+
+
   const renderView = () => {
     switch (currentView) {
       case 'scan': return <ScanView 
@@ -195,7 +221,9 @@ const UbuntuWasteApp = () => {
                            />;
       case 'cooperative': return <CooperativeView userStats={userStats} />;
       case 'history': return <HistoryView collections={collections} userStats={userStats} />;
-      case 'wallet': return <WalletView userStats={userStats} />;
+      case 'wallet': return <WalletView userStats={userStats} toast={toast} />;
+      case 'governance': return <GovernanceView proposals={proposals} handleVote={handleVote} />;
+      case 'profile': return <ProfileView userStats={userStats} />;
       default: return <DashboardView userStats={userStats} collections={collections} setCurrentView={setCurrentView} />;
     }
   };
@@ -206,7 +234,7 @@ const UbuntuWasteApp = () => {
 
   return (
     <div className="max-w-md mx-auto bg-background text-foreground min-h-screen flex flex-col">
-      <main className="flex-1 pb-20 p-4">
+      <main className="flex-1 pb-24 p-4">
         {renderView()}
       </main>
       <BottomNav currentView={currentView} setCurrentView={setCurrentView} />

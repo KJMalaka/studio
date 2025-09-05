@@ -27,7 +27,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${belleza.variable} ${alegreya.variable} font-body antialiased bg-background text-foreground`}>
-        {children}
+        <div className="max-w-md mx-auto">
+          {children}
+        </div>
         <Toaster />
       </body>
     </html>

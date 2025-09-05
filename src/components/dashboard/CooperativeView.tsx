@@ -1,33 +1,51 @@
 'use client';
 
-import { Recycle, Award, MapPin, Star } from 'lucide-react';
+import { Recycle, Award, MapPin, Star, Trophy, Users } from 'lucide-react';
 import type { UserStats, CooperativeMember, DropOffHub } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
 import { Button } from '../ui/button';
+import { getCooperativeData } from '@/services/collectionService';
+import { useEffect, useState } from 'react';
 
 interface CooperativeViewProps {
     userStats: UserStats;
 }
 
+interface CooperativeData {
+    leaderboard: CooperativeMember[];
+    dropOffHubs: DropOffHub[];
+    weeklyTotal: string;
+    sharedEarnings: string;
+}
+
 const CooperativeView = ({ userStats }: CooperativeViewProps) => {
     
-    const leaderboard: CooperativeMember[] = [
-        { name: 'Thabo M.', coins: 3421, rank: 1 },
-        { name: 'Sarah K.', coins: 3156, rank: 2 },
-        { name: 'You', coins: userStats.totalCoins, rank: 3 },
-        { name: 'Michael D.', coins: 2634, rank: 4 },
-        { name: 'Grace N.', coins: 2401, rank: 5 }
-      ];
+    const [cooperativeData, setCooperativeData] = useState<CooperativeData | null>(null);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const data = await getCooperativeData(userStats.totalCoins);
+            setCooperativeData(data);
+        };
+        fetchData();
+    }, [userStats.totalCoins]);
+
+    if (!cooperativeData) {
+        return (
+            <div className="flex justify-center items-center h-full p-4">
+                <div className="text-center">
+                    <Trophy className="mx-auto h-12 w-12 text-muted-foreground animate-pulse" />
+                    <p className="mt-4 text-muted-foreground">Loading Cooperative Data...</p>
+                </div>
+            </div>
+        );
+    }
     
-    const dropOffHubs: DropOffHub[] = [
-        { id: 1, name: 'Alex Recycling Hub', address: '123 Main St, Alexandra', distance: '1.2km', operatingHours: '8am - 5pm' },
-        { id: 2, name: 'East Bank Drop-off', address: '456 River Park Dr', distance: '2.5km', operatingHours: '9am - 4pm' },
-        { id: 3, name: 'GreenCo Depot', address: '789 Watt Ave', distance: '3.1km', operatingHours: '7am - 6pm' },
-    ];
+    const { leaderboard, dropOffHubs, weeklyTotal, sharedEarnings } = cooperativeData;
 
     return (
-        <div className="space-y-6 p-4">
+        <div className="space-y-6">
             <h2 className="text-3xl font-bold text-foreground font-headline text-center">Cooperative Hub</h2>
           
             {/* Map View */}
@@ -84,7 +102,7 @@ const CooperativeView = ({ userStats }: CooperativeViewProps) => {
                                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold ${
                                     member.rank === 1 ? 'bg-yellow-400' : member.rank === 2 ? 'bg-slate-400' : member.rank === 3 ? 'bg-orange-400' : 'bg-muted-foreground'
                                     }`}>
-                                        {member.rank <= 3 ? <Star size={16} /> : member.rank}
+                                        {member.rank <= 3 ? <Trophy size={16} /> : member.rank}
                                     </div>
                                     <span className="font-medium text-card-foreground">{member.name}</span>
                                 </div>
@@ -102,14 +120,14 @@ const CooperativeView = ({ userStats }: CooperativeViewProps) => {
                 <Card className="text-center">
                 <CardContent className="p-4 flex flex-col items-center justify-center">
                     <Recycle size={24} className="text-green-500 mb-2" />
-                    <p className="text-2xl font-bold text-foreground">847kg</p>
+                    <p className="text-2xl font-bold text-foreground">{weeklyTotal}</p>
                     <p className="text-sm text-muted-foreground">Co-op Weekly Total</p>
                 </CardContent>
                 </Card>
                 <Card className="text-center">
                     <CardContent className="p-4 flex flex-col items-center justify-center">
                         <Award size={24} className="text-purple-500 mb-2" />
-                        <p className="text-2xl font-bold text-foreground">R12,450</p>
+                        <p className="text-2xl font-bold text-foreground">{sharedEarnings}</p>
                         <p className="text-sm text-muted-foreground">Shared Earnings</p>
                     </CardContent>
                 </Card>

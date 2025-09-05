@@ -1,18 +1,35 @@
 'use client';
 
-import { Wallet, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
+import { Wallet, ArrowUpRight, ArrowDownLeft, Banknote, Smartphone, PiggyBank } from 'lucide-react';
 import type { UserStats } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '../ui/button';
 
 interface WalletViewProps {
     userStats: UserStats;
+    toast: (options: { title: string; description: string; variant?: 'default' | 'destructive' }) => void;
 }
 
-const WalletView = ({ userStats }: WalletViewProps) => (
-    <div className="space-y-6 p-4">
+const WalletView = ({ userStats, toast }: WalletViewProps) => {
+
+    const handleCashOut = (method: string) => {
+        toast({
+            title: 'Cash Out Initiated',
+            description: `Your request to cash out via ${method} is being processed.`,
+        });
+    };
+
+    const handleSavings = () => {
+        toast({
+            title: 'Contribution Successful',
+            description: 'Your coins have been added to the Co-op Savings pool.',
+        });
+    }
+
+    return (
+    <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-3xl font-bold text-foreground">Ubuntu Wallet</h2>
+        <h2 className="text-3xl font-bold text-foreground font-headline">Ubuntu Wallet</h2>
         <p className="text-muted-foreground">Manage your earnings and transactions</p>
       </div>
 
@@ -20,7 +37,7 @@ const WalletView = ({ userStats }: WalletViewProps) => (
       <Card className="bg-gradient-to-br from-primary to-green-400 text-primary-foreground border-0 shadow-lg">
         <CardHeader>
           <div className="flex justify-between items-start">
-            <CardTitle className="text-lg font-semibold opacity-90">Total Balance</CardTitle>
+            <CardTitle className="text-lg font-semibold opacity-90 font-headline">Total Balance</CardTitle>
             <Wallet size={32} className="opacity-75" />
           </div>
           <p className="text-4xl font-bold">{userStats.totalCoins.toLocaleString()} Coins</p>
@@ -43,17 +60,26 @@ const WalletView = ({ userStats }: WalletViewProps) => (
       <div>
         <h3 className="text-lg font-bold text-foreground mb-4">Cash Out Options</h3>
         <div className="space-y-3">
-            <Button variant="secondary" className="w-full justify-between h-14 text-base">
-                <span>Mobile Money</span>
-                <span className="text-sm text-muted-foreground">MTN/Vodacom</span>
+            <Button variant="outline" className="w-full justify-start h-16 text-base" onClick={() => handleCashOut('Mobile Money')}>
+                <Smartphone className="mr-4 text-primary"/>
+                <div className="text-left">
+                    <p>Mobile Money</p>
+                    <p className="text-sm font-normal text-muted-foreground">MTN/Vodacom</p>
+                </div>
             </Button>
-            <Button variant="secondary" className="w-full justify-between h-14 text-base">
-                <span>Bank Transfer</span>
-                <span className="text-sm text-muted-foreground">EFT</span>
+            <Button variant="outline" className="w-full justify-start h-16 text-base" onClick={() => handleCashOut('Bank Transfer')}>
+                <Banknote className="mr-4 text-primary"/>
+                <div className="text-left">
+                    <p>Bank Transfer</p>
+                    <p className="text-sm font-normal text-muted-foreground">EFT to any SA bank</p>
+                </div>
             </Button>
-             <Button variant="secondary" className="w-full justify-between h-14 text-base">
-                <span>Co-op Savings</span>
-                <span className="text-sm text-muted-foreground">+5% APR</span>
+             <Button variant="outline" className="w-full justify-start h-16 text-base" onClick={handleSavings}>
+                <PiggyBank className="mr-4 text-primary"/>
+                <div className="text-left">
+                    <p>Co-op Savings</p>
+                    <p className="text-sm font-normal text-muted-foreground">+5% bonus yield</p>
+                </div>
             </Button>
         </div>
       </div>
@@ -94,5 +120,6 @@ const WalletView = ({ userStats }: WalletViewProps) => (
        </Card>
     </div>
   );
+}
 
-  export default WalletView;
+export default WalletView;

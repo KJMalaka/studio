@@ -1,5 +1,5 @@
 'use client';
-import { Home, ScanLine, Users, Wallet, History } from 'lucide-react';
+import { Home, ScanLine, Users, Wallet, History, Vote, User } from 'lucide-react';
 
 interface BottomNavProps {
   currentView: string;
@@ -14,7 +14,8 @@ const BottomNav = ({ currentView, setCurrentView }: BottomNavProps) => (
           { id: 'scan', icon: ScanLine, label: 'Scan' },
           { id: 'cooperative', icon: Users, label: 'Co-op' },
           { id: 'wallet', icon: Wallet, label: 'Wallet' },
-          { id: 'history', icon: History, label: 'History' }
+          { id: 'governance', icon: Vote, label: 'Votes' },
+          { id: 'profile', icon: User, label: 'Profile' }
         ].map(nav => (
           <button
             key={nav.id}

@@ -15,12 +15,14 @@ export interface Proposal {
   votesFor: number;
   votesAgainst: number;
   endDate: string;
+  userVote?: 'for' | 'against';
 }
 
 export interface EsgMetric {
     title: string;
     value: string;
     change: string;
+    icon: React.ElementType;
 }
 
 export interface WasteData {
@@ -72,4 +74,11 @@ export interface DropOffHub {
   address: string;
   distance: string;
   operatingHours: string;
+}
+
+export interface UserProfile {
+    name: string;
+    email: string;
+    avatar: string;
+    memberSince: string;
 }
