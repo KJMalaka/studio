@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast"
 import { processImageWithAI } from '@/app/actions';
+import { addCollection, getCollections } from '@/services/collectionService';
 
 import DashboardView from '@/components/dashboard/DashboardView';
 import ScanView from '@/components/dashboard/ScanView';
@@ -26,11 +27,7 @@ const UbuntuWasteApp = () => {
     rank: 3,
     cooperative: "Alexandra Eco Warriors"
   });
-  const [collections, setCollections] = useState<Collection[]>([
-    { id: 1, type: 'PET Bottles', weight: '5.2kg', coins: 78, status: 'verified', time: '09:15' },
-    { id: 2, type: 'Aluminum Cans', weight: '2.1kg', coins: 105, status: 'verified', time: '10:30' },
-    { id: 3, type: 'Cardboard', weight: '8.5kg', coins: 68, status: 'pending', time: '11:45' }
-  ]);
+  const [collections, setCollections] = useState<Collection[]>([]);
   const [isScanning, setIsScanning] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -43,6 +40,15 @@ const UbuntuWasteApp = () => {
     { name: 'Mixed Paper', coinsPerKg: 5, color: 'bg-green-500' },
     { name: 'HDPE Plastics', coinsPerKg: 10, color: 'bg-purple-500' }
   ];
+
+  useEffect(() => {
+    const fetchCollections = async () => {
+      const initialCollections = await getCollections();
+      setCollections(initialCollections);
+    };
+    fetchCollections();
+  }, []);
+  
 
   useEffect(() => {
     if (currentView === 'scan') {
@@ -116,16 +122,15 @@ const UbuntuWasteApp = () => {
 
         const coins = Math.floor(parseFloat(weight) * category.coinsPerKg);
         
-        const newItem: Collection = {
-          id: collections.length + 1,
+        const newCollection = {
           type: category.name,
           weight: `${weight}kg`,
           coins: coins,
-          status: 'pending',
-          time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
         };
+
+        const savedCollection = await addCollection(newCollection);
         
-        setCollections(prev => [newItem, ...prev]);
+        setCollections(prev => [savedCollection, ...prev]);
         setUserStats(prev => ({
           ...prev,
           todayCollection: prev.todayCollection + coins,
@@ -142,8 +147,8 @@ const UbuntuWasteApp = () => {
         console.error('AI processing error:', error);
         toast({
           variant: 'destructive',
-          title: 'AI Error',
-          description: 'Could not process the image. Please try again.',
+          title: 'API Error',
+          description: 'Could not save the collection. Please try again.',
         });
       } finally {
         setIsScanning(false);

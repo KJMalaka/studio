@@ -47,6 +47,13 @@ export interface Collection {
   time: string;
 }
 
+export interface NewCollection {
+  type: string;
+  weight: string;
+  coins: number;
+}
+
+
 export interface WasteCategory {
   name: string;
   coinsPerKg: number;
